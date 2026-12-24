@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>کۆگای خواردنەوە — هەولێر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f7f5;
+      --surface: #ffffff;
+      --tint: #e8efe9;
+      --ink: #1b241d;
+      --muted: #526156;
+      --line: #ccd8ce;
+      --accent: #3f634b;
+      --accent-dark: #2c4735;
+      --danger: #8b3a3a;
+      --radius: 16px;
+      --shadow: 0 10px 28px rgba(27, 36, 29, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Naskh Arabic", "Plus Jakarta Sans", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    body[dir="ltr"] { font-family: "Plus Jakarta Sans", "Noto Naskh Arabic", system-ui, sans-serif; }
+    .container { width: min(1080px, 92vw); margin: 0 auto; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(245, 247, 245, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; flex-wrap: wrap; }
+    .lang-switch { display: flex; gap: 6px; background: var(--tint); padding: 4px; border-radius: 999px; border: 1px solid var(--line); flex-wrap: wrap; }
+    .lang-btn { border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 999px; font-weight: 600; cursor: pointer; }
+    .lang-btn.active { background: var(--accent); color: #fff; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; }
+    section { padding: 20px 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .order-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 11px 16px; border-radius: 12px; border: 1px solid transparent; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .dob-grid { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr; gap: 8px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font: inherit; color: var(--ink); }
+    .gate-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(20, 27, 22, 0.72);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .gate-backdrop.hidden { display: none; }
+    .gate-box { width: min(470px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+    .error-msg { color: var(--danger); font-size: 0.88rem; margin-top: 8px; min-height: 20px; }
+    .preview { white-space: pre-line; background: var(--tint); border: 1px dashed var(--line); border-radius: 12px; padding: 14px; font-size: 0.88rem; }
+    footer { margin-top: 24px; padding: 20px 0 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.86rem; }
+    @media (max-width: 820px) { .order-grid, .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body dir="rtl">
+  <div class="gate-backdrop" id="ageGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-box">
+      <h2 id="gateTitle" style="margin:0 0 8px"></h2>
+      <p id="gateDesc" style="margin:0 0 14px;color:var(--muted)"></p>
+      <div class="dob-grid">
+        <div class="field">
+          <label for="birthYear" id="lblYear"></label>
+          <input id="birthYear" type="number" inputmode="numeric" min="1920" max="2026" placeholder="1986" required />
+        </div>
+        <div class="field">
+          <label for="birthMonth" id="lblMonth"></label>
+          <select id="birthMonth">
+            <option value="1">01</option><option value="2">02</option><option value="3">03</option>
+            <option value="4">04</option><option value="5">05</option><option value="6">06</option>
+            <option value="7">07</option><option value="8">08</option><option value="9">09</option>
+            <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="birthDay" id="lblDay"></label>
+          <input id="birthDay" type="number" inputmode="numeric" min="1" max="31" value="1" required />
+        </div>
+      </div>
+      <div class="error-msg" id="gateError"></div>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn btn-primary" type="button" id="btnVerifyAge"></button>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <strong id="brandName"></strong>
+      <div class="lang-switch">
+        <button class="lang-btn active" data-lang="ckb" type="button">کوردی</button>
+        <button class="lang-btn" data-lang="ar" type="button">العربية</button>
+        <button class="lang-btn" data-lang="fa" type="button">فارسی</button>
+        <button class="lang-btn" data-lang="en" type="button">English</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <div class="card">
+        <h1 id="heroTitle" style="margin:0 0 8px"></h1>
+        <p id="heroLead" style="margin:0 0 14px;color:var(--muted)"></p>
+        <a class="btn btn-primary" href="#order" id="ctaOrder"></a>
+      </div>
+    </section>
+
+    <section>
+      <h2 id="catTitle" style="margin:0 0 12px"></h2>
+      <div class="grid">
+        <div class="card"><h3 id="c1"></h3><p id="c1d" style="color:var(--muted);margin:0"></p></div>
+        <div class="card"><h3 id="c2"></h3><p id="c2d" style="color:var(--muted);margin:0"></p></div>
+        <div class="card"><h3 id="c3"></h3><p id="c3d" style="color:var(--muted);margin:0"></p></div>
+      </div>
+    </section>
+
+    <section id="order">
+      <h2 id="orderTitle" style="margin:0 0 12px"></h2>
+      <div class="order-grid">
+        <form class="card form-grid" id="orderForm">
+          <div class="field">
+            <label for="buyerName" id="lblName"></label>
+            <input id="buyerName" type="text" required />
+          </div>
+          <div class="field">
+            <label for="buyerPhone" id="lblPhone"></label>
+            <input id="buyerPhone" type="tel" required placeholder="0750..." />
+          </div>
+          <div class="field">
+            <label for="district" id="lblArea"></label>
+            <input id="district" type="text" required />
+          </div>
+          <div class="field">
+            <label for="category" id="lblCat"></label>
+            <select id="category"></select>
+          </div>
+          <div class="field">
+            <label for="qty" id="lblQty"></label>
+            <input id="qty" type="number" min="1" value="1" />
+          </div>
+          <div class="field">
+            <label for="slot" id="lblSlot"></label>
+            <select id="slot"></select>
+          </div>
+          <div class="field full">
+            <label><input id="idConfirm" type="checkbox" required style="width:auto;margin-inline-end:6px" /> <span id="lblId"></span></label>
+          </div>
+          <div class="field full" style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" type="submit" id="btnSend"></button>
+            <button class="btn btn-ghost" type="button" id="btnCopy"></button>
+          </div>
+        </form>
+        <div class="card">
+          <h3 id="prevTitle" style="margin:0 0 10px"></h3>
+          <div class="preview" id="preview"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" id="footerText"></div>
+  </footer>
+
+  <script>
+    const DEFAULT_WA = "9647504340441";
+    const MIN_AGE = 21;
+    let ageVerified = false;
+    let lang = "ckb";
+
+    const I18N = {
+      ckb: {
+        dir: "rtl",
+        brandName: "کۆگای خواردنەوە — هەولێر",
+        heroTitle: "کاتالۆگی خواردنەوە و داواکاریی ڕێکخراو",
+        heroLead: "پێشکەشکردنی بەرهەمەکان بە مەرجی تەمەنی یاسایی و پشکنینی ناسنامە لە کاتی گەیاندن لە سنووری ڕێگەپێدراوی هەولێر.",
+        ctaOrder: "واتسئەپ",
+        catTitle: "پۆلێنەکان",
+        c1: "بیرە و خواردنەوەی سارد", c1d: "لیستی بەرهەمە ساردەکان بەپێی نەختی کۆگا.",
+        c2: "شەراب و بەرهەمی کلاسیک", c2d: "هەڵبژاردەی سنووردار بۆ بۆنە تایبەتەکان.",
+        c3: "مەرجی گەیاندن", c3d: "تەنها بە ناسنامەی ڕەسەن و لە کاتی دیاریکراو.",
+        orderTitle: "واتسئەپ",
+        lblName: "ناوی داواکار", lblPhone: "مۆبایل", phonePh: "0750...",
+        lblArea: "گەڕەک لە هەولێر", areaPh: "عەنکاوە، بەختیاری...",
+        lblCat: "پۆلێن", lblQty: "ژمارەی پاکەت/بوتڵ", lblSlot: "کاتی گەیاندن",
+        lblId: "پشتڕاستی دەکەمەوە کە ناسنامەی فەرمی لە کاتی وەرگرتن ئامادەیە.",
+        btnSend: "واتسئەپ", btnCopy: "کۆپی", copied: "کۆپی کرا.",
+        prevTitle: "پێشبینینی داواکاری",
+        footerText: "تەنها بۆ تەمەنی یاسایی — پابەندبوون بە ڕێنماییەکانی هەولێر.",
+        gateTitle: "پشتڕاستکردنەوەی تەمەن",
+        gateDesc: "ساڵی لەدایکبوون بە ژمارە بنووسە (بۆ نموونە 1986) یان هەڵیبژێرە.",
+        lblYear: "ساڵ", lblMonth: "مانگ", lblDay: "ڕۆژ",
+        btnVerifyAge: "تأیید و چوونە ژوورەوە",
+        gateError: "تەمەنی یاسایی (21+) بۆ چوونە ژوورەوە مەرجە.",
+        cats: [
+          { value: "Beer & Cold", label: "بیرە و خواردنەوەی سارد" },
+          { value: "Wine & Spirits", label: "شەراب و بەرهەمی کلاسیک" }
+        ],
+        slots: ["14:00 - 17:00", "17:00 - 20:00", "20:00 - 22:30"]
+      },
+      ar: {
+        dir: "rtl",
+        brandName: "متجر المشروبات — أربيل",
+        heroTitle: "كتالوج منظم وطلبات خاضعة للضوابط",
+        heroLead: "عرض المنتجات بشرط السن القانوني والتحقق من الهوية عند التسليم ضمن النطاق المسموح في أربيل.",
+        ctaOrder: "واتساب",
+        catTitle: "التصنيفات",
+        c1: "البيرة والمشروبات الباردة", c1d: "قائمة الأصناف الباردة حسب توفر المخزون.",
+        c2: "النبيذ والأصناف الكلاسيكية", c2d: "خيارات محدودة للمناسبات الخاصة.",
+        c3: "شروط التسليم", c3d: "حصراً بهوية أصلية وفي الوقت المحدد.",
+        orderTitle: "واتساب",
+        lblName: "اسم مقدم الطلب", lblPhone: "رقم الهاتف", phonePh: "0750...",
+        lblArea: "الحي في أربيل", areaPh: "عنكاوا، بختياري...",
+        lblCat: "التصنيف", lblQty: "العدد", lblSlot: "فترة التسليم",
+        lblId: "أقر بأن الهوية الرسمية ستكون جاهزة عند الاستلام.",
+        btnSend: "واتساب", btnCopy: "نسخ", copied: "تم النسخ.",
+        prevTitle: "معاينة الطلب",
+        footerText: "للسن القانوني فقط — التزام بتعليمات أربيل.",
+        gateTitle: "التحقق من السن",
+        gateDesc: "اكتب سنة الميلاد رقماً (مثال: 1986) أو اخترها.",
+        lblYear: "السنة", lblMonth: "الشهر", lblDay: "اليوم",
+        btnVerifyAge: "تأكيد والدخول",
+        gateError: "يشترط بلوغ السن القانوني (21+) للدخول.",
+        cats: [
+          { value: "Beer & Cold", label: "البيرة والمشروبات الباردة" },
+          { value: "Wine & Spirits", label: "النبيذ والأصناف الكلاسيكية" }
+        ],
+        slots: ["14:00 - 17:00", "17:00 - 20:00", "20:00 - 22:30"]
+      },
+      fa: {
+        dir: "rtl",
+        brandName: "فروشگاه نوشیدنی — اربیل",
+        heroTitle: "کاتالوگ منظم و ثبت درخواست کنترل‌شده",
+        heroLead: "ارائه اقلام با شرط سن قانونی و بررسی کارت شناسایی هنگام تحویل در محدوده مجاز اربیل.",
+        ctaOrder: "واتس‌اپ",
+        catTitle: "دسته‌بندی‌ها",
+        c1: "آبجو و نوشیدنی سرد", c1d: "فهرست اقلام سرد بر اساس موجودی انبار.",
+        c2: "شراب و اقلام کلاسیک", c2d: "انتخاب محدود برای مناسبت‌های خاص.",
+        c3: "شرایط تحویل", c3d: "فقط با کارت شناسایی معتبر و در بازه تعیین‌شده.",
+        orderTitle: "واتس‌اپ",
+        lblName: "نام درخواست‌کننده", lblPhone: "شماره تماس", phonePh: "0750...",
+        lblArea: "محله در اربیل", areaPh: "عنکاوا، بختیاری...",
+        lblCat: "دسته‌بندی", lblQty: "تعداد", lblSlot: "بازه تحویل",
+        lblId: "تایید می‌کنم کارت شناسایی رسمی هنگام تحویل همراه است.",
+        btnSend: "واتس‌اپ", btnCopy: "کپی", copied: "کپی شد.",
+        prevTitle: "پیش‌نمایش درخواست",
+        footerText: "صرفاً برای سن قانونی — رعایت مقررات اربیل.",
+        gateTitle: "تایید سن قانونی",
+        gateDesc: "سال تولد را تایپ کنید (مثلاً 1986) یا انتخاب کنید.",
+        lblYear: "سال", lblMonth: "ماه", lblDay: "روز",
+        btnVerifyAge: "تایید و ورود",
+        gateError: "ورود تنها برای سن قانونی (21+) مجاز است.",
+        cats: [
+          { value: "Beer & Cold", label: "آبجو و نوشیدنی سرد" },
+          { value: "Wine & Spirits", label: "شراب و اقلام کلاسیک" }
+        ],
+        slots: ["14:00 - 17:00", "17:00 - 20:00", "20:00 - 22:30"]
+      },
+      en: {
+        dir: "ltr",
+        brandName: "Beverage Store — Erbil",
+        heroTitle: "Age-Gated Catalog & Controlled Requests",
+        heroLead: "Product listings subject to legal age verification and ID check on delivery within permitted Erbil areas.",
+        ctaOrder: "WhatsApp",
+        catTitle: "Categories",
+        c1: "Beer & Chilled", c1d: "Chilled items based on current stock.",
+        c2: "Wine & Classics", c2d: "Limited selection for special occasions.",
+        c3: "Delivery Terms", c3d: "Original ID required within scheduled slots.",
+        orderTitle: "WhatsApp",
+        lblName: "Requester Name", lblPhone: "Phone Number", phonePh: "0750...",
+        lblArea: "District in Erbil", areaPh: "Ankawa, Bakhtyari...",
+        lblCat: "Category", lblQty: "Quantity", lblSlot: "Delivery Slot",
+        lblId: "I confirm a valid government ID will be presented on delivery.",
+        btnSend: "WhatsApp", btnCopy: "Copy", copied: "Copied.",
+        prevTitle: "Request Preview",
+        footerText: "Legal age only — subject to Erbil regulations.",
+        gateTitle: "Age Verification",
+        gateDesc: "Type your birth year (e.g. 1986) or choose it.",
+        lblYear: "Year", lblMonth: "Month", lblDay: "Day",
+        btnVerifyAge: "Verify & Enter",
+        gateError: "Legal age (21+) is required to enter.",
+        cats: [
+          { value: "Beer & Cold", label: "Beer & Chilled" },
+          { value: "Wine & Spirits", label: "Wine & Classics" }
+        ],
+        slots: ["14:00 - 17:00", "17:00 - 20:00", "20:00 - 22:30"]
+      }
+    };
+
+    function calcAge(year, month, day) {
+      const y = Number(year), m = Number(month), d = Number(day);
+      if (!y || !m || !d) return 0;
+      const now = new Date();
+      let age = now.getFullYear() - y;
+      const curM = now.getMonth() + 1;
+      if (curM < m || (curM === m && now.getDate() < d)) age--;
+      return age;
+    }
+
+    function populateSelects(t) {
+      const catEl = document.getElementById("category");
+      const prevCat = catEl.value;
+      catEl.innerHTML = t.cats.map(c => `<option value="${c.value}">${c.label}</option>`).join("");
+      if (prevCat) catEl.value = prevCat;
+
+      const slotEl = document.getElementById("slot");
+      const prevSlot = slotEl.value;
+      slotEl.innerHTML = t.slots.map(s => `<option value="${s}">${s}</option>`).join("");
+      if (prevSlot) slotEl.value = prevSlot;
+    }
+
+    function buildMsg() {
+      const catLabel = document.getElementById("category").selectedOptions[0]?.text || "-";
+      return [
+        "Age-Verified Request (21+)",
+        `Name: ${document.getElementById("buyerName").value.trim() || "-"}`,
+        `Phone: ${document.getElementById("buyerPhone").value.trim() || "-"}`,
+        `Area: ${document.getElementById("district").value.trim() || "-"}`,
+        `Category: ${catLabel}`,
+        `Qty: ${document.getElementById("qty").value}`,
+        `Slot: ${document.getElementById("slot").value}`,
+        `ID Check on Delivery: ${document.getElementById("idConfirm").checked ? "Yes" : "No"}`
+      ].join("\n");
+    }
+
+    function updatePreview() {
+      document.getElementById("preview").textContent = buildMsg();
+    }
+
+    function applyLang(nextLang) {
+      lang = nextLang;
+      const t = I18N[lang] || I18N.ckb;
+      document.documentElement.lang = lang;
+      document.documentElement.dir = t.dir;
+      document.body.dir = t.dir;
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+
+      Object.entries(t).forEach(([k, v]) => {
+        if (typeof v === "string") {
+          const el = document.getElementById(k);
+          if (el) el.textContent = v;
+        }
+      });
+
+      document.getElementById("buyerPhone").placeholder = t.phonePh;
+      document.getElementById("district").placeholder = t.areaPh;
+      populateSelects(t);
+      updatePreview();
+    }
+
+    document.getElementById("btnVerifyAge").addEventListener("click", () => {
+      const y = document.getElementById("birthYear").value;
+      const m = document.getElementById("birthMonth").value;
+      const d = document.getElementById("birthDay").value;
+      if (calcAge(y, m, d) >= MIN_AGE) {
+        ageVerified = true;
+        document.getElementById("ageGate").classList.add("hidden");
+      } else {
+        document.getElementById("gateError").textContent = I18N[lang].gateError;
+      }
+    });
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLang(btn.dataset.lang));
+    });
+
+    document.getElementById("orderForm").addEventListener("input", updatePreview);
+    document.getElementById("orderForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!ageVerified) {
+        document.getElementById("ageGate").classList.remove("hidden");
+        return;
+      }
+      const url = `https://wa.me/${DEFAULT_WA}?text=${encodeURIComponent(buildMsg())}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    document.getElementById("btnCopy").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(buildMsg());
+        alert(I18N[lang].copied);
+      } catch {}
+    });
+
+    applyLang("ckb");
+  </script>
+</body>
+</html>
